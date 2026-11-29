@@ -50,7 +50,12 @@ export function generateLogs(module, state) {
       ip: `203.0.113.${Math.floor(r() * 200) + 10}`, port: [443, 8041, 5938][Math.floor(r() * 3)],
     });
   }
-  return out;
+  // Keep representative past events available for the research tasks, even
+  // when today's System policy assignments are all Track.
+  const historyPolicy = pols.find(p => p.id === 'system-policy');
+  const historyGroup = state.groups.find(g => hosts.some(h => h.groupId === g.id));
+  return [...historicalExamples('rmm', historyPolicy, historyGroup,
+    ['anydesk', 'datto-rmm', 'screenconnect', 'teamviewer']), ...out];
 }
 
 /** Stable sample executions for every Applications app/group pair. Policies change
@@ -60,7 +65,7 @@ function generateApplicationLogs(state) {
   const apps = aiApps.filter(a => a.id !== 'unknown');
   const groups = state.groups.filter(g => hosts.some(h => h.groupId === g.id));
   const end = Date.parse('2025-09-30T12:35:12Z');
-  return apps.flatMap((app, appIndex) => groups.map((group, groupIndex) => {
+  const executions = apps.flatMap((app, appIndex) => groups.map((group, groupIndex) => {
     // Interleave apps in time so the first page shows a varied set of applications.
     const i = groupIndex * apps.length + appIndex;
     const pool = hosts.filter(h => h.groupId === group.id);
@@ -76,6 +81,35 @@ function generateApplicationLogs(state) {
       domain: logDomains.ai[Math.floor(r() * logDomains.ai.length)],
       ip: `203.0.113.${Math.floor(r() * 200) + 10}`, port: 443,
     };
+  }));
+  // The Cursor task unlocks a small set of historical examples covering all
+  // four outcomes. Current-policy executions above retain their normal rules.
+  const cursorPolicy = state.aiPolicies.find(p => approvalOf(p, 'cursor') !== 'Under review');
+  if (!cursorPolicy) return executions;
+  const historyGroup = groups.find(g => g.ai[0] === cursorPolicy.id) || groups[0];
+  return [...historicalExamples('ai', cursorPolicy, historyGroup,
+    ['chatgpt', 'cursor', 'claude', 'google-gemini']), ...executions];
+}
+
+/** Past execution snapshots, independent of today's approval/group settings.
+ * Numeric IDs also support the event-details connection list. */
+function historicalExamples(module, policy, group, appIds) {
+  if (!policy || !group) return [];
+  const pool = hosts.filter(h => h.groupId === group.id);
+  if (!pool.length) return [];
+  const examples = [
+    ['Blocked', 'Not approved', 'Block'],
+    ['Allowed', 'Approved', 'Track'],
+    ['Tracked', 'Not approved', 'Track'],
+    ['Under review', 'Under review', 'Track'],
+  ];
+  return examples.map(([action, approval, verdict], i) => ({
+    id: `${module}-${1000 + i}`, historical: true,
+    time: new Date(Date.parse('2025-09-30T12:35:11Z') - i * 1000).toISOString(),
+    appId: appIds[i], hostId: pool[i % pool.length].id, groupId: group.id,
+    user: users[i % users.length].name, policyId: policy.id,
+    action, approval, verdict, domain: logDomains[module][i % logDomains[module].length],
+    ip: `203.0.113.${20 + i}`, port: 443,
   }));
 }
 
