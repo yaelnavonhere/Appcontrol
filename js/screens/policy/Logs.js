@@ -4,7 +4,7 @@ import { html, useState, useRef, useMemo } from '../../lib.js';
 import { getState } from '../../store.js';
 import { go } from '../../router.js';
 import { NOW, users } from '../../data/seed.js';
-import { generateLogs } from '../../data/derive.js';
+import { generateLogs } from '../../data/derive.js?v=20261129-logs';
 import { appById, catalog, policies } from '../../data/policy.js';
 import { c } from '../../data/copy.js';
 import { useFloating, Icon, Img, Wrapped, DateTime, Counter, TypeTag, Verdict, FilterPanel, Chips, SearchField, TableFooter, EmptyState, NoResults, Drawer, Checkbox, useDismiss, fmtDate } from '../../components/ui.js';
