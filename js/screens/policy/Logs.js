@@ -50,6 +50,10 @@ function execRows(ev) {
 
 const why = (mod, ev, p, g) => {
   if (!p.id) return c('why.deletedPolicy', { action: ev.action });
+  if (ev.historical) {
+    const groupSetting = ev.approval === 'Not approved' ? ` and the group was set to ${ev.verdict}` : '';
+    return `At the time of this event, ${appById(mod, ev.appId).name} was ${ev.approval} in “${p.name}”${groupSetting}. This is a historical event; current settings may differ.`;
+  }
   const k = ev.action === 'Under review' ? 'why.underReview' : 'why.' + ev.action.toLowerCase();
   return c(k, { app: appById(mod, ev.appId).name, policy: p.name, group: g.name });
 };
