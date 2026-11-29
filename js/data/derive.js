@@ -82,12 +82,12 @@ function generateApplicationLogs(state) {
       ip: `203.0.113.${Math.floor(r() * 200) + 10}`, port: 443,
     };
   }));
-  // The Cursor task unlocks a small set of historical examples covering all
+  // Creating an Applications policy unlocks historical examples covering all
   // four outcomes. Current-policy executions above retain their normal rules.
-  const cursorPolicy = state.aiPolicies.find(p => approvalOf(p, 'cursor') !== 'Under review');
-  if (!cursorPolicy) return executions;
-  const historyGroup = groups.find(g => g.ai[0] === cursorPolicy.id) || groups[0];
-  return [...historicalExamples('ai', cursorPolicy, historyGroup,
+  const historyPolicy = state.aiPolicies.find(p => approvalOf(p, 'cursor') !== 'Under review') || state.aiPolicies[0];
+  if (!historyPolicy) return executions;
+  const historyGroup = groups.find(g => g.ai[0] === historyPolicy.id) || groups[0];
+  return [...historicalExamples('ai', historyPolicy, historyGroup,
     ['chatgpt', 'cursor', 'claude', 'google-gemini']), ...executions];
 }
 
