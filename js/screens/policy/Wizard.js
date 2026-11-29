@@ -87,8 +87,8 @@ export function GroupPicker({ mod, value, onChange, exclude }) {
 export function GroupAssign({ mod, rows, setRows, selfId }) {
   const st = getState();
   const [g, setG] = useState(null);
-  const [v, setV] = useState(null);
-  const add = () => { setRows([...rows, { groupId: g, verdict: v }]); setG(null); setV(null); };
+  const [v, setV] = useState('Track');
+  const add = () => { setRows([...rows, { groupId: g, verdict: v }]); setG(null); setV('Track'); };
   const from = gid => { const pid = st.groups.find(x => x.id === gid)[mod.key][0]; return !pid || pid === selfId ? null : (policies(mod).find(p => p.id === pid) || {}).name; }; // no line when the group has no policy
   return html`<div class="ga">
     <div class="ga-add">
