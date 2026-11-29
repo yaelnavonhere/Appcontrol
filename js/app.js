@@ -7,7 +7,7 @@ import { PageHeader } from './components/PageHeader.js';
 import { frames, figmaUrl } from './data/frames.js';
 import { sites, msp } from './data/seed.js';
 import { PoliciesTab } from './screens/policy/Policies.js';
-import { LogsTab } from './screens/policy/Logs.js';
+import { LogsTab } from './screens/policy/Logs.js?v=20261129-logs';
 import { EditPage } from './screens/policy/EditPage.js';
 import { MODULES } from './data/modules.js';
 import { c } from './data/copy.js';
