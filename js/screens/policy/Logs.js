@@ -4,7 +4,7 @@ import { html, useState, useRef, useMemo } from '../../lib.js';
 import { getState } from '../../store.js';
 import { go } from '../../router.js';
 import { NOW, users } from '../../data/seed.js';
-import { generateLogs } from '../../data/derive.js?v=20261129-logs';
+import { generateLogs } from '../../data/derive.js?v=20261129-logs2';
 import { appById, catalog, policies } from '../../data/policy.js';
 import { c } from '../../data/copy.js';
 import { useFloating, Icon, Img, Wrapped, DateTime, Counter, TypeTag, Verdict, FilterPanel, Chips, SearchField, TableFooter, EmptyState, NoResults, Drawer, Checkbox, useDismiss, fmtDate } from '../../components/ui.js';
@@ -170,7 +170,7 @@ export function LogsTab({ mod, query }) {
   const used = [...new Set(all.map(e => e.appId))];
   const cats = [
     { id: 'app', label: c('filter.cat.app', {}, mod.key), placeholder: mod.searchApps, options: catalog(mod).filter(a => used.includes(a.id)).map(a => ({ value: a.id, label: a.name })) },
-    { id: 'action', label: 'Action', search: false, options: ['Allowed', 'Under review', 'Tracked', 'Blocked'].map(v => ({ value: v, label: v })) },
+    { id: 'action', label: 'Action', search: false, options: ['Allowed', 'Under review', 'Tracked', 'Blocked'].map(v => ({ value: v, label: `${v} (${all.filter(e => e.action === v).length})` })) },
     { id: 'user', label: 'User', placeholder: 'Search users', options: users.map(u => ({ value: u.name, label: u.name })) },
     { id: 'host', label: 'Host', placeholder: 'Search hosts', options: [...new Set(all.map(e => e.hostId))].sort().map(h => ({ value: h, label: h })) },
     { id: 'policy', label: 'Policy name', placeholder: 'Search policy names', options: policies(mod).map(p => ({ value: p.id, label: p.name })) },
