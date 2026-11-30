@@ -282,3 +282,13 @@ button.switch:focus-visible { outline: 2px solid var(--blue-primary500); outline
 .cr-site:last-child { border-bottom: 0; }
 .cr-site:hover { background: var(--table-table_hover); }
 .cr-go { display: inline-flex; align-items: center; gap: 4px; color: var(--text-text_link); font-size: 12px; white-space: nowrap; }
+
+/* App approval groups in the creation summary. */
+.flow-grouped-apps { display:flex; flex-direction:column; gap:16px; }
+.flow-approval-group { display:flex; flex-direction:column; gap:6px; }
+.flow-group-title { display:flex; align-items:center; gap:4px; font-size:12px; line-height:18px; color:var(--text-text_secondary); }
+.flow-group-title .appr { font-size:12px; line-height:18px; }
+.flow-app-tags { display:flex; flex-wrap:wrap; gap:4px; }
+.flow-app-tag { display:inline-flex; align-items:center; gap:4px; padding:2px 6px; border:1px solid var(--components-com_dividers); border-radius:4px; background:var(--bg-bg_stage); color:var(--text-text_primary); font-size:12px; line-height:16px; max-width:100%; }
+.flow-app-tag > span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.flow-app-tag img { width:14px; height:14px; }
