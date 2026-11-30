@@ -177,7 +177,7 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
             ${key === 'newApps' && html`<${NewAppsRow} mod=${mod} value=${newApps} onChange=${setNewApps} helper />`}
             ${key === 'notify' && html`<${NotifyBox} value=${notify} onChange=${setNotify} />`}
             ${key === 'groups' && html`<${GroupAssign} mod=${mod} rows=${rows} setRows=${setRows} selfId=${null} />`}
-            ${key === 'summary' && html`<div class="wz-sum"><${PolicyCard} mod=${mod} p=${draft} big draft /><${PolicyTabs} mod=${mod} p=${draft} groups=${draftGroups} container=${container} /></div>`}
+            ${key === 'summary' && html`<div class="wz-sum"><${PolicyCard} mod=${mod} p=${draft} big draft /><${PolicyTabs} mod=${mod} p=${draft} groups=${draftGroups} container=${container} groupedApps /></div>`}
           </div>
         </div>
       </div>
