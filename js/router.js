@@ -3,7 +3,7 @@
 import { frameById } from './data/frames.js';
 
 export function parseHash(hash = window.location.hash) {
-  let h = (hash || '').replace(/^#/, '') || '/ai/logs';
+  let h = (hash || '').replace(/^#/, '') || '/rmm/logs';
   let frame = null;
   const fm = h.match(/^\/f\/([\d]+[-:][\d]+)/);
   if (fm) {
