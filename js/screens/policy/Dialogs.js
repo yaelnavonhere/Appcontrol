@@ -51,9 +51,9 @@ export function DeleteFlow({ mod, id, force, onClose, onDeleted }) {
       <p>${c(ns === 1 ? 'container.cantDelete.one' : 'container.cantDelete.many', { name: p.name, n: ns })}</p><//>`;
   }
   const n = isMsp() ? 0 : assign(mod, st, id).groups.length;
-  if (n > 0 && !force) return html`<${Confirm} kind="info" title="Can't delete policy" cancel="Close" confirm="Edit assigned groups"
+  if (n > 0 && !force) return html`<${Confirm} kind="info" title="Can't delete policy" cancel="Close" confirm=${`View ${n} ${n === 1 ? 'group' : 'groups'}`}
     onCancel=${onClose} onConfirm=${() => { onClose(); go(`${mod.base}/edit/${id}?focus=groups`); }}>
-    <p>The policy “${p.name}” is assigned to ${n} ${n === 1 ? 'group' : 'groups'}. You can delete it only when no groups use it. Remove its groups and save, then try again.</p>
+    <p>The policy “${p.name}” is assigned to ${n} ${n === 1 ? 'group' : 'groups'}. A policy can be deleted only when no groups use it. Assign these groups to another policy, then try again.</p>
   <//>`;
   return html`<${Confirm} title="Delete policy" cancel="Keep policy" confirm="Delete policy" danger onCancel=${onClose}
     onConfirm=${() => { deletePolicy(mod, id); onDeleted(); }}>
