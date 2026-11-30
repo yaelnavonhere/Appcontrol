@@ -93,3 +93,10 @@
 .ma-empty { margin-top: 16px; padding: 16px; border-radius: 4px; background: var(--bg-bg_stage); }
 .ma-empty .t { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--text-text_primary); }
 .ma-empty p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--text-text_secondary); }
+
+/* State menu: explanatory line for every approval, matching the design. */
+.st-menu { padding:8px; gap:0; }
+.st-menu .st-opt { padding:6px 8px; min-height:36px; }
+.st-menu .st-hint { font-size:10px; line-height:12px; margin-left:16px; }
+.st-menu .st-opt.is-active .st-dot { background:var(--text-text_white) !important; }
+.st-field[aria-expanded="true"] { border-color:var(--buttons-btn_primary_default); }
