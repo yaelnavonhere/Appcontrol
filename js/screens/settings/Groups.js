@@ -1,7 +1,7 @@
 // Settings › Groups (site level): the groups list, group details with the RMM Guard and Applications rows,
 // the policy-picker modal, and the filtered view used by "View N groups" on the Can't-delete blocker.
 // Frames: A:22085:190467 (list), A:22085:190213 / R:20636:140196 (details), A:22085:190379 (policy modal).
-import { html, useState, useRef } from '../../lib.js';
+import { html, useState, useRef, useEffect } from '../../lib.js';
 import { getState, setState, toast } from '../../store.js';
 import { go } from '../../router.js';
 import { hosts } from '../../data/seed.js';
@@ -85,13 +85,22 @@ function GroupDetails({ id, query }) {
   const st = getState();
   const g = st.groups.find(x => x.id === id);
   const pick = x => ({ rmm: x.rmm, ai: x.ai, rmmOff: !!x.rmmOff, aiOff: !!x.aiOff });
-  const [draft, setDraft] = useState(pick(g));
+  // Each visit to the usability task starts Front Desk in Track.
+  const [baseline, setBaseline] = useState(() => id === 'front-desk'
+    ? { ...pick(g), rmm: [g.rmm[0], 'Track'], rmmOff: false } : pick(g));
+  const [draft, setDraft] = useState(baseline);
+  useEffect(() => {
+    if (id === 'front-desk' && (g.rmm[1] !== 'Track' || g.rmmOff)) {
+      setState(s => ({ groups: s.groups.map(x => x.id === id ? { ...x, rmm: [x.rmm[0], 'Track'], rmmOff: false } : x) }));
+    }
+  }, []);
   const [tab, setTab] = useState('settings');
   const [noPolicy, setNoPolicy] = useState(false); // turning on Applications with no Applications policy (frame A:23083:137947)
   const [modal, setModal] = useState((query.state || '').startsWith('policy-modal') ? (query.state.split(':')[1] || 'ai') : null);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(pick(g));
+  const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
   const save = () => {
     setState(s => ({ groups: s.groups.map(x => x.id === id ? { ...x, ...draft } : x) }));
+    setBaseline(draft);
     toast(...c('groups.saved', { name: g.name }));
   };
   const staticRow = (t, mode) => html`<div class="gd-row"><div><div class="t">${t}<${Icon} name="status-info-24" size=${14} color="var(--icon-icon_default)" /></div><div class="s" title=${c('groups.notInPrototype')}>Advanced settings</div></div>
@@ -121,7 +130,7 @@ function GroupDetails({ id, query }) {
     </div>
     <div class="gd-foot">
       <button class="btn btn-secondary" disabled title=${c('groups.notInPrototype')}><${Icon} name="reload-16" color="var(--icon-icon_disabled)" />Reset to Best Practice</button>
-      <div class="right"><button class="btn btn-secondary" disabled=${!dirty} onClick=${() => setDraft(pick(g))}>Reset</button>
+      <div class="right"><button class="btn btn-secondary" disabled=${!dirty} onClick=${() => setDraft(baseline)}>Reset</button>
         <button class="btn btn-primary" disabled=${!dirty} onClick=${save}>Save</button></div>
     </div>
     ${noPolicy && html`<${Confirm} kind="info" title=${c('groups.noPolicy.title')} cancel="Close" confirm=${c('groups.noPolicy.action')}
