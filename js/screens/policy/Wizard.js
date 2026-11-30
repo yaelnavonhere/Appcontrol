@@ -130,13 +130,13 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
   const selectingTrigger = useRef(false);
   useEffect(() => {
     if (window.self === window.top) return;
-    const down = e => { if (e.key.toLowerCase() === 't') selectingTrigger.current = true; };
-    const up = e => { if (e.key.toLowerCase() === 't') selectingTrigger.current = false; };
+    const down = e => { if (e.code === 'KeyT' || e.key.toLowerCase() === 't') selectingTrigger.current = true; };
+    const up = e => { if (e.code === 'KeyT' || e.key.toLowerCase() === 't') selectingTrigger.current = false; };
     const reset = () => { selectingTrigger.current = false; };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
     window.addEventListener('blur', reset);
-    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', reset); };
+    return () => { window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); window.removeEventListener('blur', reset); };
   }, []);
   const st = getState();
   const keys = KEYS(container, mod);
