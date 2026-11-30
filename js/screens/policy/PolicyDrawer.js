@@ -4,7 +4,7 @@ import { html, useState } from '../../lib.js';
 import { getState } from '../../store.js';
 import { Drawer, Icon, DateTime, Counter, TypeTag, CategoryTag, Verdict } from '../../components/ui.js';
 import { statesFor, assign, rules, isMsp, policies, policySites } from '../../data/policy.js';
-import { AppStatesList, ApprovalDot, NotifyBox } from './Approvals.js';
+import { AppStatesList, GroupedAppStates, ApprovalDot, NotifyBox } from './Approvals.js';
 import { go } from '../../router.js';
 import { c } from '../../data/copy.js';
 
@@ -29,12 +29,12 @@ function ShowMore({ more, setMore }) {
     <span style=${more ? 'transform:rotate(180deg);display:inline-flex' : 'display:inline-flex'}><${Icon} name="chevron-down-16" color="var(--buttons-btn_outline_default)" /></span></button>`;
 }
 
-export function AppsSummary({ mod, p }) {
+export function AppsSummary({ mod, p, grouped = false }) {
   const states = statesFor(mod, p);
   return html`<section class="sum-box">
     <div class="sum-head"><${Icon} name="app-24" size=${24} color="var(--icon-icon_strong)" /><span>${mod.appsTitle}</span></div>
     <div class="sum-body" style="gap:8px">
-      <${AppStatesList} mod=${mod} states=${states} onChange=${() => {}} mode="view" searchPh=${c('apps.searchDrawer')} />
+      ${grouped ? html`<${GroupedAppStates} mod=${mod} states=${states} />` : html`<${AppStatesList} mod=${mod} states=${states} onChange=${() => {}} mode="view" searchPh=${c('apps.searchDrawer')} />`}
       ${mod.newApps && html`<div class="divider-h"></div><div class="sum-row"><span>${mod.newAppsLabel}</span><${ApprovalDot} v=${p.newApps || 'Not approved'} small /></div>`}
     </div>
   </section>`;
@@ -48,7 +48,7 @@ export function NotifySummary({ p }) {
 }
 
 /** Details / Assigned groups tabs (drawer and wizard Summary). groups = draft rows in the wizard. container = no groups tab. */
-export function PolicyTabs({ mod, p, groups, container }) {
+export function PolicyTabs({ mod, p, groups, container, groupedApps = false }) {
   const st = getState();
   const [tab, setTab] = useState('details');
   const n = groups ? groups.length : assign(mod, st, p.id).groups.length;
@@ -57,7 +57,7 @@ export function PolicyTabs({ mod, p, groups, container }) {
       <button role="tab" aria-selected=${String(tab === 'details')} class=${'tab' + (tab === 'details' ? ' is-active' : '')} onClick=${() => setTab('details')}>${c('drawer.tab.details')}</button>
       <button role="tab" aria-selected=${String(tab === 'groups')} class=${'tab' + (tab === 'groups' ? ' is-active' : '')} onClick=${() => setTab('groups')}>${c('drawer.tab.groups')} <${Counter} n=${n} /></button>
     </div>`}
-    ${tab === 'details' || container ? html`<div class="ptabs-body"><${AppsSummary} mod=${mod} p=${p} /><${NotifySummary} p=${p} /></div>`
+    ${tab === 'details' || container ? html`<div class="ptabs-body"><${AppsSummary} mod=${mod} p=${p} grouped=${groupedApps} /><${NotifySummary} p=${p} /></div>`
       : html`<${GroupsSummary} mod=${mod} p=${p} groups=${groups} />`}
   </div>`;
 }
