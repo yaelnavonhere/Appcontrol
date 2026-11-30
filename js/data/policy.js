@@ -40,10 +40,6 @@ export function rules(p, mod) {
     return { editOff: false, delOff: false, contentLock: null, editTip: null, deleteTip: null };
   }
   if (p.type === 'Inherited') return { editOff: false, delOff: true, contentLock: c('tip.inherited.edit', { msp: msp.name }), editTip: null, deleteTip: c('tip.inherited.delete', { msp: msp.name }) };
-  const key = mod ? mod.key : (getState().rmmPolicies.includes(p) ? 'rmm' : 'ai');
-  if (p.type === 'Local' && getState().groups.some(g => g[key][0] === p.id)) {
-    return { editOff: false, delOff: true, contentLock: null, editTip: null, deleteTip: c('tip.local.assigned.delete') };
-  }
   return { editOff: false, delOff: false, contentLock: null, editTip: null, deleteTip: null };
 }
 export const deleteTip = (p, mod) => rules(p, mod).deleteTip;
@@ -104,7 +100,8 @@ export function savePolicy(mod, id, { name, description, states, newApps, notify
 
 export function deletePolicy(mod, id) {
   const p = policyById(mod, id);
-  if (rules(p, mod).delOff) return false;
+  if (!p || rules(p, mod).delOff) return false;
+  if (isMsp() ? policySites(mod, getState(), p).length > 0 : assign(mod, getState(), id).groups.length > 0) return false;
   setState(s => ({
     [mod.pk]: s[mod.pk].filter(x => x.id !== id),
     // only reachable from the board's delete deep link; the UI blocks deleting a policy that groups use
