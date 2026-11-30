@@ -29,8 +29,8 @@ function initialUi(state) {
   }
 }
 
-function StateDot({ s, caps }) {
-  return html`<span class=${'st-label' + (caps ? ' st-caps' : '')} style=${`color:${STATE_COLOR[s]}`}><span class="st-dot" style=${`background:${STATE_COLOR[s]}`}></span>${s}</span>`;
+function StateDot({ s, caps, label }) {
+  return html`<span class=${'st-label' + (caps ? ' st-caps' : '')} style=${`color:${STATE_COLOR[s]}`}><span class="st-dot" style=${`background:${STATE_COLOR[s]}`}></span>${label || s}</span>`;
 }
 
 /** DS3 Single Select styled as the State control (A:22068:59791). */
@@ -40,22 +40,22 @@ export function StateSelect({ appId, onPick, width = 158 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   useDismiss(open, () => setOpen(false), [ref]);
-  const fl = useFloating(open, ref, { width: 158, minSpace: 140 });
+  const fl = useFloating(open, ref, { width: 272, minSpace: 180 });
   const name = appMeta(appId).name;
   const opts = [
-    { v: 'Approved' },
-    { v: 'Under review' },
-    { v: 'Not approved', hint: c('aisec.state.notApprovedHint') },
+    { v: 'Approved', hint: c('approval.sub.Approved') },
+    { v: 'Under review', hint: c('approval.sub.Under review') },
+    { v: 'Not approved', hint: c('approval.sub.Not approved') },
   ];
   return html`<div class="select" ref=${ref} style=${`width:${width}px`} onClick=${e => e.stopPropagation()}>
     <button type="button" class="select-field st-field" aria-haspopup="listbox" aria-expanded=${String(open)} aria-label=${`State of ${name}: ${s}`} onClick=${() => setOpen(!open)}>
       <span class="sv"><${StateDot} s=${s} /></span>
       <span style=${open ? 'transform:rotate(180deg);display:inline-flex' : 'display:inline-flex'}><${Icon} name="chevron-down-16" color="var(--icon-icon_strong)" /></span>
     </button>
-    ${open && html`<div class="select-menu" role="listbox" style=${fl}>
+    ${open && html`<div class="select-menu st-menu" role="listbox" style=${fl}>
       ${opts.map(o => html`<button type="button" role="option" class=${'select-opt st-opt' + (o.v === s ? ' is-active' : '')} aria-selected=${String(o.v === s)}
         disabled=${o.disabled} title=${o.disabled ? o.tip : ''} onClick=${() => { setOpen(false); onPick(o.v); }}>
-        <span><${StateDot} s=${o.v} />${o.hint && html`<span class="st-hint">${o.hint}</span>`}</span></button>`)}
+        <span><${StateDot} s=${o.v} label=${o.v === 'Approved' ? 'approved' : o.v} />${o.hint && html`<span class="st-hint">${o.hint}</span>`}</span></button>`)}
     </div>`}
   </div>`;
 }
