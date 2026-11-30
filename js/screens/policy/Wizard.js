@@ -1,6 +1,6 @@
 // New-policy wizard for both modules (R:20150:27167 →, A:20204:154620 →), boards of 2026-11-24:
 // site level 5 steps (Policy details, Apps, End-user notification, Group assignment (optional), Summary); Site Manager level 4 (no groups).
-import { html, useState, useRef } from '../../lib.js';
+import { html, useState, useRef, useEffect } from '../../lib.js';
 import { getState, setState } from '../../store.js';
 import { demoCreates, sites } from '../../data/seed.js';
 import { go } from '../../router.js';
@@ -126,6 +126,18 @@ export function InlineSelect({ value, options, onChange, render, label, disabled
 
 /** startStep > 0 (board deep links) prefills the demo policy. */
 export function Wizard({ mod, onClose, startStep = 0, container = false }) {
+  // In an embedded test, holding T selects the completion target without creating a policy.
+  const selectingTrigger = useRef(false);
+  useEffect(() => {
+    if (window.self === window.top) return;
+    const down = e => { if (e.key.toLowerCase() === 't') selectingTrigger.current = true; };
+    const up = e => { if (e.key.toLowerCase() === 't') selectingTrigger.current = false; };
+    const reset = () => { selectingTrigger.current = false; };
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', reset);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', reset); };
+  }, []);
   const st = getState();
   const keys = KEYS(container, mod);
   const last = keys.length - 1;
@@ -148,6 +160,7 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
   const err = tried ? nameError(mod, name) : null;
   const canNext = key === 'details' ? !!name.trim() : true;
   const next = () => {
+    if (step === last && selectingTrigger.current) return;
     if (key === 'details') { setTried(true); if (nameError(mod, name)) return; }
     if (step < last) setStep(step + 1);
     else {
