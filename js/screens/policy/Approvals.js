@@ -58,7 +58,7 @@ export const countStates = (ids, states) => {
  *  mode 'pick' (wizard step 2): checkbox + approval select per row, Select all, bulk "Set approval".
  *  mode 'edit' (edit page): approval select per row (inline), optional `head` slot above the rows. */
 export function AppStatesList({ mod, states, onChange, mode = 'view', page = 9, searchPh, head, locked }) {
-  const [tab, setTab] = useState('all');
+  const [tab, setTab] = useState(mode === 'pick' ? 'Under review' : 'all');
   const [q, setQ] = useState('');
   const [more, setMore] = useState(false);
   const [sel, setSel] = useState([]);
