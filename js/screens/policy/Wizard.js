@@ -183,7 +183,7 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
       </div>
       <div class="modal-foot">
         <button class="btn btn-secondary" disabled=${step === 0} onClick=${() => setStep(step - 1)}>Back</button>
-        <div class="right"><button class="btn btn-primary" disabled=${!canNext} onClick=${next}>${step === last ? 'Create policy' : 'Next'}</button></div>
+        <div class="right"><button id=${step === last ? `create-policy-${mod.key}` : undefined} class="btn btn-primary" disabled=${!canNext} onClick=${next}>${step === last ? 'Create policy' : 'Next'}</button></div>
       </div>
     </div>
     ${leaving && html`<${UnsavedModal} where="wizard" onKeep=${() => setLeaving(false)} onLeave=${onClose} />`}
