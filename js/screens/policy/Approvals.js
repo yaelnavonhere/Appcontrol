@@ -100,7 +100,7 @@ export function AppStatesList({ mod, states, onChange, mode = 'view', page = 9, 
         ${mode === 'pick' && html`<span onClick=${() => setSel(sel.includes(id) ? sel.filter(x => x !== id) : [...sel, id])}><${Checkbox} on=${sel.includes(id)} label=${`Select ${a.name}`} /></span>`}
         <span class="asl-name"><${Fav} app=${a} /><span>${a.name}</span></span>
         ${mode === 'view' && html`<${ApprovalDot} v=${states[id]} small />`}
-        ${mode === 'pick' && html`<${ApprovalSelect} value=${states[id]} onChange=${v => set(id, v)} compact width=${148} label=${`Approval for ${a.name}`} />`}
+        ${mode === 'pick' && html`<${ApprovalSelect} value=${states[id]} onChange=${v => set(id, v)} compact width=${148} disabled=${sel.length > 0} label=${`Approval for ${a.name}`} />`}
         ${mode === 'edit' && (locked ? html`<span class="asl-val"><${ApprovalDot} v=${states[id]} /></span>`
           : html`<span class="asl-val"><${InlineApproval} value=${states[id]} onChange=${v => set(id, v)} label=${`Approval for ${a.name}`} /></span>`)}
       </div>`; })}
