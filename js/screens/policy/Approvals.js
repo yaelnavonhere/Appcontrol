@@ -53,6 +53,20 @@ export const countStates = (ids, states) => {
   return n;
 };
 
+/** Wizard summary: grouped tags, rather than repeated values. */
+export function GroupedAppStates({ mod, states }) {
+  const [q, setQ] = useState('');
+  const apps = catalog(mod).filter(app => app.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const groups = ['Approved', 'Not approved', 'Under review'].map(approval => ({ approval, apps: apps.filter(app => states[app.id] === approval) })).filter(g => g.apps.length);
+  return html`<div class="flow-grouped-apps">
+    <label class="field asl-search"><${Icon} name="search-16" /><input type="search" placeholder="Search apps" aria-label="Search summary apps" value=${q} onInput=${e => setQ(e.target.value)} /></label>
+    ${groups.length ? groups.map(g => html`<section class="flow-approval-group" aria-label=${`${g.approval} (${g.apps.length})`}>
+      <div class="flow-group-title"><${ApprovalDot} v=${g.approval} small /><span>(${g.apps.length})</span></div>
+      <div class="flow-app-tags">${g.apps.map(app => html`<span class="flow-app-tag" title=${app.name}><${Fav} app=${app} /><span>${app.name}</span></span>`)}</div>
+    </section>`) : html`<div class="sum-none">No apps match your search.</div>`}
+  </div>`;
+}
+
 /** One list of every catalog app with its approval.
  *  mode 'view' (drawer, Summary): dot + text, "Show more" after `page` rows.
  *  mode 'pick' (wizard step 2): checkbox + approval select per row, Select all, bulk "Set approval".
