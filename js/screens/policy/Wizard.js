@@ -1,10 +1,9 @@
 // New-policy wizard for both modules (R:20150:27167 →, A:20204:154620 →), boards of 2026-11-24:
 // site level 5 steps (Policy details, Apps, End-user notification, Group assignment (optional), Summary); Site Manager level 4 (no groups).
 import { html, useState, useRef, useEffect } from '../../lib.js';
-import { getState, setState } from '../../store.js';
-import { demoCreates, sites } from '../../data/seed.js';
-import { go } from '../../router.js';
-import { Icon, Img, Verdict, useDismiss, useFloating, Select, Modal } from '../../components/ui.js';
+import { getState } from '../../store.js';
+import { demoCreates } from '../../data/seed.js';
+import { Icon, Img, Verdict, useDismiss, useFloating, Select } from '../../components/ui.js';
 import { createPolicy, catalog, policies } from '../../data/policy.js';
 import { AppStatesList, ApprovalSelect, Legend, NotifyBox } from './Approvals.js';
 import { c } from '../../data/copy.js';
@@ -203,19 +202,24 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
   </div>`;
 }
 
-/** Site Manager level: instead of a success toast, explain that the policy is created but does nothing until a site assigns it,
- *  and link to each site's copy of the policy (edit page, Group assignment) (Yael, 2026-11-25). */
-function CreatedModal({ mod, id, name, onClose }) {
-  const open = s => { onClose(); setState({ scope: { level: 'site', siteId: s.id } }); go(`${mod.base}/edit/${id}?focus=groups`); };
-  return html`<${Modal} title=${c('created.title')} width=${560} onClose=${onClose} bodyStyle="padding:24px 32px 16px"
-    footer=${html`<div class="right"><button class="btn btn-primary" onClick=${onClose}>${c('created.done')}</button></div>`}>
-    <div class="cr-body">
-      <p>${c('created.body', { name })}</p>
-      <div class="cr-label">${c('created.sites', { n: sites.length })}</div>
-      <div class="cr-sites">${sites.map(s => html`<button class="cr-site" onClick=${() => open(s)}>
-        <span>${s.name}</span><span class="cr-go">${c('created.assign')}<${Icon} name="arrow-right-16" color="var(--text-text_link)" /></span></button>`)}</div>
+/** Site Manager confirmation: creation succeeds; enforcement requires site-level group assignment. */
+function CreatedModal({ onClose }) {
+  useEffect(() => {
+    const key = e => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, []);
+  return html`<div class="modal-wrap"><div class="blanket" onClick=${onClose}></div>
+    <div class="modal confirm" role="alertdialog" aria-modal="true" aria-label="Policy created successfully">
+      <button class="x" aria-label="Close" onClick=${onClose}><${Icon} name="close-24" size=${24} color="var(--icon-icon_default)" /></button>
+      <div class="ct">
+        <${Img} name="status-success-24" size=${24} />
+        <h2>Policy created successfully</h2>
+        <div class="cbody"><p>To enforce this policy, go to the site level and assign it to the relevant groups.</p></div>
+      </div>
+      <div class="acts"><button class="btn btn-primary" onClick=${onClose}>Got it</button></div>
     </div>
-  <//>`;
+  </div>`;
 }
 
 /** RMM only: "New apps from Cynet Research", Under review / Not approved (Yael, 2026-11-22). */
