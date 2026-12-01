@@ -22,3 +22,9 @@
 .approval-review-note {display:flex;gap:10px;align-items:flex-start;border-left:8px solid var(--buttons-btn_primary_default);border-radius:4px;background:var(--bg-bg_filter_panel);padding:16px 24px;}
 .approval-review-note strong {display:block;color:var(--text-text_primary);font-size:16px;line-height:24px;font-weight:600;}
 .approval-review-note p {font-size:14px;line-height:20px;margin:8px 0 0;}
+
+.approval-list-option-copy {display:flex;flex-direction:column;gap:2px;min-width:0;}
+.approval-list-assigned {font-size:12px;line-height:18px;color:var(--text-text_secondary);}
+.approval-list-option:disabled {cursor:not-allowed;color:var(--text-text_disabled);background:transparent;}
+.approval-list-option:disabled .cb {border-color:var(--text-text_disabled);opacity:.55;}
+.approval-list-option:disabled .fav16 {opacity:.45;}
