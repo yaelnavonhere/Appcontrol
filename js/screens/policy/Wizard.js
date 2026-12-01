@@ -204,6 +204,18 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
 
 /** Site Manager confirmation: creation succeeds; enforcement requires site-level group assignment. */
 function CreatedModal({ onClose }) {
+  const selectingTrigger = useRef(false);
+  useEffect(() => {
+    if (window.self === window.top) return;
+    const isTriggerKey = e => e.code === 'KeyT' || e.key.toLowerCase() === 't';
+    const down = e => { if (isTriggerKey(e)) selectingTrigger.current = true; };
+    const up = e => { if (isTriggerKey(e)) selectingTrigger.current = false; };
+    const reset = () => { selectingTrigger.current = false; };
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    window.addEventListener('blur', reset);
+    return () => { window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); window.removeEventListener('blur', reset); };
+  }, []);
   useEffect(() => {
     const key = e => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', key);
@@ -217,7 +229,7 @@ function CreatedModal({ onClose }) {
         <h2>Policy created successfully</h2>
         <div class="cbody"><p>To enforce this policy, go to the site level and assign it to the relevant groups.</p></div>
       </div>
-      <div class="acts"><button class="btn btn-primary" onClick=${onClose}>Got it</button></div>
+      <div class="acts"><button id="policy-created-got-it" class="btn btn-primary" onClick=${() => { if (!selectingTrigger.current) onClose(); }}>Got it</button></div>
     </div>
   </div>`;
 }
