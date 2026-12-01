@@ -55,7 +55,7 @@ export function DeleteFlow({ mod, id, force, onClose, onDeleted }) {
     onCancel=${onClose} onConfirm=${() => { onClose(); go(`${mod.base}/edit/${id}?focus=groups`); }}>
     <p>The policy “${p.name}” is assigned to ${n} ${n === 1 ? 'group' : 'groups'}. A policy can be deleted only when no groups use it. Assign these groups to another policy, then try again.</p>
   <//>`;
-  return html`<${Confirm} title="Delete policy" cancel="Keep policy" confirm="Delete policy" danger onCancel=${onClose}
+  return html`<${Confirm} title="Delete policy" cancel="Keep policy" confirm="Delete policy" confirmId=${`confirm-delete-policy-${mod.key}`} danger onCancel=${onClose}
     onConfirm=${() => { deletePolicy(mod, id); onDeleted(); }}>
     <p>Are you sure you want to delete the policy “${p.name}”?</p><p>Once deleted, it can't be restored.</p>
   <//>`;
