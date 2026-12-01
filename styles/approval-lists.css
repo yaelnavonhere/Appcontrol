@@ -28,3 +28,8 @@
 .approval-list-option:disabled {cursor:not-allowed;color:var(--text-text_disabled);background:transparent;}
 .approval-list-option:disabled .cb {border-color:var(--text-text_disabled);opacity:.55;}
 .approval-list-option:disabled .fav16 {opacity:.45;}
+
+.approval-list-select-all {display:flex;align-items:center;gap:10px;width:100%;padding:6px 4px 10px;min-height:36px;flex:none;border-bottom:1px solid var(--components-com_dividers);text-align:left;color:var(--text-text_primary);font-size:14px;line-height:20px;}
+.approval-list-select-all .cb {pointer-events:none;flex:none;}
+.approval-list-select-all:disabled {color:var(--text-text_disabled);cursor:not-allowed;}
+.approval-list-select-count {color:var(--text-text_secondary);}
