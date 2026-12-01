@@ -1,5 +1,5 @@
 /* Alternative wizard step 2, based on the December app approval list frames. */
-.approval-lists {display:flex;flex-direction:column;gap:18px;color:var(--text-text_secondary);}
+.approval-lists {display:flex;flex-direction:column;gap:24px;color:var(--text-text_secondary);}
 .approval-lists-legend {font-size:16px;line-height:24px;}
 .approval-list-picker {position:relative;display:flex;flex-direction:column;gap:5px;}
 .approval-list-label {font-size:12px;line-height:14px;}
@@ -19,7 +19,7 @@
 .approval-list-option:hover,.approval-list-option:focus-visible {background:var(--table-table_hover);border-radius:4px;}
 .approval-list-option .cb {pointer-events:none;flex:none;}
 .approval-list-divider {height:1px;background:var(--components-com_dividers);margin:4px 0;}
-.approval-review-note {display:flex;gap:10px;align-items:flex-start;border-left:8px solid var(--buttons-btn_primary_default);border-radius:4px;background:var(--bg-bg_filter_panel);padding:16px 24px;}
+.approval-review-note {display:flex;gap:10px;align-items:flex-start;border-left:8px solid var(--buttons-btn_primary_default);border-radius:4px;background:var(--bg-bg_filter_panel);padding:8px 24px;}
 .approval-review-note strong {display:block;color:var(--text-text_primary);font-size:16px;line-height:24px;font-weight:600;}
 .approval-review-note p {font-size:14px;line-height:20px;margin:8px 0 0;}
 
@@ -33,3 +33,6 @@
 .approval-list-select-all .cb {pointer-events:none;flex:none;}
 .approval-list-select-all:disabled {color:var(--text-text_disabled);cursor:not-allowed;}
 .approval-list-select-count {color:var(--text-text_secondary);}
+
+.approval-lists-intro {display:flex;flex-direction:column;gap:8px;}
+.approval-review-note p b {font-weight:600;}
