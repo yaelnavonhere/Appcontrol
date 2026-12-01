@@ -43,14 +43,14 @@ export const VERDICT_OPTS = [
 
 /** Completed steps are clickable, to go back (Yael, 2026-11-25). */
 export function Stepper({ mod, step, container, onGo }) {
-  return html`<ol class="stepper">${KEYS(container, mod).map(k => STEP(mod, container)[k]).map(([t, d], i) => {
+  return html`<ol class="stepper">${KEYS(container, mod).map(k => STEP(mod, container)[k]).map(([t], i) => {
     const s = i < step ? 'done' : i === step ? 'active' : 'todo';
     const back = s === 'done' && onGo;
     return html`<li class=${'stp stp-' + s + (back ? ' stp-link' : '')} aria-current=${i === step ? 'step' : undefined}
       role=${back ? 'button' : undefined} tabIndex=${back ? 0 : undefined} onClick=${back ? () => onGo(i) : undefined}
       onKeyDown=${back ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGo(i); } } : undefined}>
       <div class="stp-rail"><span class="stp-dot">${s === 'done' ? html`<${Icon} name="checkmark-24" size=${24} color="#fff" />` : i + 1}</span></div>
-      <div class="stp-text"><div class="stp-t">${t}</div><div class="stp-d">${d}</div></div>
+      <div class="stp-text"><div class="stp-t">${t}</div></div>
     </li>`;
   })}</ol>`;
 }
