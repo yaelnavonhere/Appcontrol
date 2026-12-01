@@ -215,7 +215,20 @@ export function Modal({ title, width = 668, onClose, children, footer, bodyStyle
 }
 
 /** DS3 Confirmation Modal. kind: error | info. */
-export function Confirm({ kind = 'error', title, children, cancel, confirm, danger, onCancel, onConfirm }) {
+export function Confirm({ kind = 'error', title, children, cancel, confirm, confirmId, danger, onCancel, onConfirm }) {
+  // Keep the dialog visible while an embedded test tool selects its action.
+  const selectingTrigger = useRef(false);
+  useEffect(() => {
+    if (window.self === window.top) return;
+    const isTriggerKey = e => e.code === 'KeyT' || e.key.toLowerCase() === 't';
+    const down = e => { if (isTriggerKey(e)) selectingTrigger.current = true; };
+    const up = e => { if (isTriggerKey(e)) selectingTrigger.current = false; };
+    const reset = () => { selectingTrigger.current = false; };
+    window.addEventListener('keydown', down, true);
+    window.addEventListener('keyup', up, true);
+    window.addEventListener('blur', reset);
+    return () => { window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); window.removeEventListener('blur', reset); };
+  }, []);
   useEffect(() => {
     const key = e => { if (e.key === 'Escape') onCancel(); };
     document.addEventListener('keydown', key);
@@ -231,7 +244,7 @@ export function Confirm({ kind = 'error', title, children, cancel, confirm, dang
       </div>
       <div class="acts">
         <button class="btn btn-secondary" onClick=${onCancel}>${cancel}</button>
-        <button class=${'btn ' + (danger ? 'btn-danger' : 'btn-primary')} onClick=${onConfirm}>${confirm}</button>
+        <button id=${confirmId} class=${'btn ' + (danger ? 'btn-danger' : 'btn-primary')} onClick=${e => { if (!selectingTrigger.current) onConfirm(e); }}>${confirm}</button>
       </div>
     </div></div>`;
 }
