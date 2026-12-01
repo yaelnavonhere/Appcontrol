@@ -258,10 +258,19 @@ function AppApprovalPicker({ mod, approval, states, onChange }) {
   const matches = apps.filter(app => app.name.toLowerCase().includes(query.trim().toLowerCase()));
   const picked = matches.filter(app => states[app.id] === approval);
   const rest = matches.filter(app => states[app.id] !== approval);
-  const toggle = app => onChange({ ...states, [app.id]: states[app.id] === approval ? 'Under review' : approval });
-  const option = app => html`<button type="button" role="option" aria-selected=${String(states[app.id] === approval)} class="approval-list-option" onClick=${() => toggle(app)}>
-    <${Checkbox} on=${states[app.id] === approval} /><${Fav} app=${app} /><span>${app.name}</span>
-  </button>`;
+  const assignedElsewhere = app => states[app.id] && states[app.id] !== 'Under review' && states[app.id] !== approval;
+  const toggle = app => {
+    if (assignedElsewhere(app)) return;
+    onChange({ ...states, [app.id]: states[app.id] === approval ? 'Under review' : approval });
+  };
+  const option = app => {
+    const disabled = assignedElsewhere(app);
+    return html`<button type="button" role="option" aria-selected=${String(states[app.id] === approval)} aria-disabled=${String(!!disabled)} disabled=${disabled} class="approval-list-option" onClick=${() => toggle(app)}>
+      <${Checkbox} on=${states[app.id] === approval} /><${Fav} app=${app} /><span class="approval-list-option-copy"><span>${app.name}</span>
+        ${disabled && html`<span class="approval-list-assigned">Already assigned to ${states[app.id]} apps.</span>`}
+      </span>
+    </button>`;
+  };
   const label = approval + ' apps';
   return html`<div class="approval-list-picker" ref=${ref}>
     <label class="approval-list-label" for=${'pick-' + approval.replaceAll(' ', '-').toLowerCase()}>${label}</label>
