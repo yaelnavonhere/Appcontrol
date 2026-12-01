@@ -242,10 +242,12 @@ export function NewAppsRow({ mod, value, onChange, disabled, helper }) {
 /** Experimental step 2: independent approval lists, with remaining apps Under review. */
 function AppSelectionLists({ mod, states, onChange }) {
   return html`<div class="approval-lists">
-    <div class="approval-lists-legend">Not approved: Logged in Track groups, blocked in Block groups.<br />Approved: Allowed in all groups.</div>
+    <div class="approval-lists-intro">
+      <div class="approval-lists-legend">Not approved: Logged in Track groups, blocked in Block groups.<br />Approved: Allowed in all groups.</div>
+      <div class="approval-review-note"><${Img} name="status-info-24" size=${24} /><div><strong>Apps with no approval set</strong><p><b>Under review</b> apps aren’t in either list and can run until you decide.</p></div></div>
+    </div>
     <${AppApprovalPicker} mod=${mod} approval="Not approved" states=${states} onChange=${onChange} />
     <${AppApprovalPicker} mod=${mod} approval="Approved" states=${states} onChange=${onChange} />
-    <div class="approval-review-note"><${Img} name="status-info-24" size=${24} /><div><strong>Under review</strong><p>Apps not in either list. They run until you decide. New apps start here.</p></div></div>
   </div>`;
 }
 function AppApprovalPicker({ mod, approval, states, onChange }) {
