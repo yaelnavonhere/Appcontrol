@@ -259,6 +259,14 @@ function AppApprovalPicker({ mod, approval, states, onChange }) {
   const picked = matches.filter(app => states[app.id] === approval);
   const rest = matches.filter(app => states[app.id] !== approval);
   const assignedElsewhere = app => states[app.id] && states[app.id] !== 'Under review' && states[app.id] !== approval;
+  const available = matches.filter(app => !assignedElsewhere(app));
+  const allSelected = available.length > 0 && available.every(app => states[app.id] === approval);
+  const someSelected = available.some(app => states[app.id] === approval);
+  const toggleAll = () => {
+    const next = { ...states };
+    available.forEach(app => { next[app.id] = allSelected ? 'Under review' : approval; });
+    onChange(next);
+  };
   const toggle = app => {
     if (assignedElsewhere(app)) return;
     onChange({ ...states, [app.id]: states[app.id] === approval ? 'Under review' : approval });
@@ -282,6 +290,9 @@ function AppApprovalPicker({ mod, approval, states, onChange }) {
     </button>
     ${open && html`<div class="select-menu approval-list-menu" style=${floating}>
       <label class="field approval-list-search"><${Icon} name="search-16" /><input type="search" aria-label=${'Search ' + label.toLowerCase()} placeholder="Search app" value=${query} onInput=${e => setQuery(e.target.value)} /></label>
+      <button type="button" class="approval-list-select-all" role="checkbox" aria-label=${'Select all ' + label.toLowerCase()} aria-checked=${allSelected ? 'true' : someSelected ? 'mixed' : 'false'} disabled=${available.length === 0} onClick=${toggleAll}>
+        <${Checkbox} on=${allSelected} mixed=${!allSelected && someSelected} /><span>Select all</span><span class="approval-list-select-count">(${available.length})</span>
+      </button>
       <div role="listbox" aria-label=${label} aria-multiselectable="true" class="approval-list-options">
         ${picked.map(option)}
         ${picked.length > 0 && rest.length > 0 && html`<div class="approval-list-divider"></div>`}
