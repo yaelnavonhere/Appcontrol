@@ -82,7 +82,7 @@ export function usedPolicies(st = getState()) {
 export const policyState = (st, p, appId) => ((p.states || {})[appId]) || p.base || 'Under review';
 export const isListed = (p, appId) => policyState(null, p, appId) === 'Not approved';
 export function appState(st, appId) {
-  const states = [...new Set(usedPolicies(st).map(p => policyState(st, p, appId)))];
+  const states = [...new Set(st.aiPolicies.map(p => policyState(st, p, appId)))];
   if (!states.length) return 'Under review';
   return states.length === 1 ? states[0] : 'Mixed';
 }
@@ -145,4 +145,13 @@ export function setNotApproved(appId, selectedIds) {
 export { demoSiteId };
 /** Manage approval (every state change in AI Security, Yael 2026-11-24): set `target` in the selected Local policies.
  *  Policies left unselected keep their approval. Inherited policies can't change at site level. */
-export function applyApproval(appId, policyIds, target) { setIn(policyIds, appId, target); statusToast(appId); }
+export function applyApproval(appId, policyIds, target) {
+  const available = getState().aiPolicies;
+  const selected = available.filter(p => policyIds.includes(p.id));
+  if (!selected.length || selected.length !== policyIds.length || selected.some(p => p.type !== 'Local') || !['Approved', 'Not approved', 'Under review'].includes(target)) {
+    toast("Couldn't change approval", selected.some(p => p.type !== 'Local') ? 'Inherited policies can only be changed at Site Manager level.' : 'The policy is no longer available. Please try again.', 'error');
+    return false;
+  }
+  try { setIn(policyIds, appId, target); statusToast(appId); return true; }
+  catch { toast("Couldn't change approval", 'Please try again.', 'error'); return false; }
+}
