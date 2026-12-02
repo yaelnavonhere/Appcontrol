@@ -67,10 +67,10 @@ export function StateSelect({ appId, onPick, width = 158 }) {
 function ManageModal({ appId, target, onClose }) {
   const st = getState();
   const meta = appMeta(appId);
-  const used = usedPolicies(st);
+  const used = st.aiPolicies;
   const editable = used.filter(p => p.type === 'Local' && policyState(st, p, appId) !== target);
   const [sel, setSel] = useState(editable.map(p => p.id));
-  const save = () => { applyApproval(appId, sel, target); onClose(); };
+  const save = () => { if (applyApproval(appId, sel, target)) onClose(); };
   // No Applications policy yet: the approval can't change, so send the user to the Applications empty state (Yael, 2026-11-25).
   if (!used.length) return html`<${Confirm} kind="info" title=${c('aisec.noPolicy.title')} cancel="Cancel" confirm=${c('aisec.noPolicy.action')}
     onCancel=${onClose} onConfirm=${() => { onClose(); go('/ai/policies'); }}>
@@ -258,7 +258,7 @@ function AppDrawer({ appId, onClose, onPick }) {
   const [tab, setTab] = useState('users'); // always opens on the first tab (Yael)
   const [q, setQ] = useState('');
   const gs = itemGroups(st, item);
-  const used = usedPolicies(st);
+  const used = st.aiPolicies;
   const users = item.userIds.map(userById);
   return html`<${Drawer} title="" onClose=${onClose} blanket=${false}
     footer=${html`<span class="right" data-tip=${c('aisec.forensics.tip')} data-tip-pos="left"><button class="btn btn-secondary" disabled><${Icon} name="forensic-16" color="var(--icon-icon_strong)" />Forensics</button></span>`}>
@@ -361,7 +361,9 @@ export function AiSecurity({ path, query }) {
   const [preset, setPreset] = useState({ key: 0, f: null });
   const k = kpis(st, days);
   const onPick = (appId, v) => {
-    setManage({ appId, target: v }); // every state change opens Manage approval (Yael, 2026-11-24)
+    const available = getState().aiPolicies;
+    if (available.length === 1) { applyApproval(appId, [available[0].id], v); return; }
+    setManage({ appId, target: v });
   };
   const onInsight = what => {
     if (what === 'apps' || what === 'services') { setKind(what === 'apps' ? 'app' : 'service'); setPreset({ key: preset.key + 1, f: { state: ['Not approved', 'Mixed'] } }); go('/ai-security/inventory'); }
