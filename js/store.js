@@ -51,9 +51,9 @@ let toastSeq = 0;
 const TOAST_MS = 4000;   // visible time (Yael, stage-3 feedback)
 const TOAST_OUT_MS = 300; // slide-out duration, matches .toast.is-leaving in components.css
 /** Success toasts only (Yael, Q7). Slides in from the right, stays 4 s, slides out. */
-export function toast(title, body) {
+export function toast(title, body, kind = 'success') {
   const id = ++toastSeq;
-  setState(s => ({ toasts: [...s.toasts, { id, title, body }] }));
+  setState(s => ({ toasts: [...s.toasts, { id, title, body, kind }] }));
   setTimeout(() => dismissToast(id), TOAST_MS);
 }
 export function dismissToast(id) {
