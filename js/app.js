@@ -55,8 +55,8 @@ function Toasts() {
   const { toasts } = getState();
   return html`<div class="toast-host" aria-live="polite">
     ${toasts.map(t => html`<div class=${'toast' + (t.leaving ? ' is-leaving' : '')} key=${t.id} role="status">
-      <span class="bar"></span>
-      <div class="msg"><${Img} name="status-success-24" size=${24} />
+      <span class="bar" style=${t.kind === 'error' ? 'background:var(--status-error_main)' : undefined}></span>
+      <div class="msg"><${Img} name=${t.kind === 'error' ? 'status-error-24' : 'status-success-24'} size=${24} />
         <div style="flex:1 1 0;min-width:0"><div class="ttl"><p>${t.title}</p>
           <button aria-label="Close" style="display:inline-flex" onClick=${() => dismissToast(t.id)}><${Icon} name="close-24" size=${24} color="var(--icon-icon_strong)" /></button></div>
           ${t.body && html`<p class="bd">${t.body}</p>`}</div>
