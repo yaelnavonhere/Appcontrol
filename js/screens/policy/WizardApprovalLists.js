@@ -11,10 +11,10 @@ import { NameFields, nameError, UnsavedModal } from './Dialogs.js';
 import { PolicyCard, PolicyTabs } from './PolicyDrawer.js';
 
 // Site level: 5 steps. Site Manager level (container): no group step, because groups belong to the sites.
-// RMM Guard: "New apps from Cynet Research" is its own step after the apps, so the app list gets the whole page (Yael, 2026-11-25).
+// RMM app approvals and new catalog app approvals share the Apps step.
 const KEYS = (container, mod) => {
   const k = container ? ['details', 'apps', 'notify', 'summary'] : ['details', 'apps', 'notify', 'groups', 'summary'];
-  return mod && mod.newApps ? [...k.slice(0, 2), 'newApps', ...k.slice(2)] : k;
+  return k;
 };
 const STEP = (mod, container) => ({
   details: ['Policy details', 'Enter a name and an optional description.'],
@@ -144,7 +144,7 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
   const demo = startStep > 0 ? demoCreates[mod.key] : null;
   const fresh = () => Object.fromEntries(catalog(mod).map(a => [a.id, 'Under review'])); // every app starts Under review
   // Board frame links count steps without the RMM "New apps" step: shift them past it.
-  const [step, setStep] = useState(Math.min(mod.newApps && startStep >= 2 ? startStep + 1 : startStep, last));
+  const [step, setStep] = useState(Math.min(startStep, last));
   const key = keys[step];
   const [name, setName] = useState(demo ? demo.name : '');
   const [desc, setDesc] = useState(demo ? demo.description : '');
@@ -183,7 +183,7 @@ export function Wizard({ mod, onClose, startStep = 0, container = false }) {
           <div class="wz-head"><h3>${STEP_HEAD[key][0]}</h3><p>${STEP_HEAD[key][1]}</p></div>
           <div class="wz-slot">
             ${key === 'details' && html`<${NameFields} name=${name} setName=${setName} desc=${desc} setDesc=${setDesc} error=${err} gap=${24} />`}
-            ${key === 'apps' && html`<${AppSelectionLists} mod=${mod} states=${states} onChange=${setStates} />`}
+            ${key === 'apps' && html`<${AppSelectionLists} mod=${mod} states=${states} onChange=${setStates} />${mod.newApps && html`<div style="margin-top:32px"><${NewAppsRow} mod=${mod} value=${newApps} onChange=${setNewApps} helper /></div>`}`}
             ${key === 'newApps' && html`<${NewAppsRow} mod=${mod} value=${newApps} onChange=${setNewApps} helper />`}
             ${key === 'notify' && html`<${NotifyBox} value=${notify} onChange=${setNotify} />`}
             ${key === 'groups' && html`<${GroupAssign} mod=${mod} rows=${rows} setRows=${setRows} selfId=${null} />`}
@@ -243,11 +243,11 @@ export function NewAppsRow({ mod, value, onChange, disabled, helper }) {
 function AppSelectionLists({ mod, states, onChange }) {
   return html`<div class="approval-lists">
     <div class="approval-lists-intro">
+      ${mod.key === 'rmm' && html`<strong style="font-size:16px;line-height:24px;color:var(--text-text_primary)">Set approval</strong>`}
       <div class="approval-lists-legend">Not approved: Logged in Track groups, blocked in Block groups.<br />Approved: Allowed in all groups.</div>
       <div class="approval-review-note"><${Img} name="status-info-24" size=${24} /><div><strong>Apps with no approval set</strong><p><b>Under review</b> apps aren’t in either list and can run until you decide.</p></div></div>
     </div>
-    <${AppApprovalPicker} mod=${mod} approval="Not approved" states=${states} onChange=${onChange} />
-    <${AppApprovalPicker} mod=${mod} approval="Approved" states=${states} onChange=${onChange} />
+    ${(mod.key === 'rmm' ? ['Approved', 'Not approved'] : ['Not approved', 'Approved']).map(approval => html`<${AppApprovalPicker} key=${approval} mod=${mod} approval=${approval} states=${states} onChange=${onChange} />`)}
   </div>`;
 }
 function AppApprovalPicker({ mod, approval, states, onChange }) {
@@ -283,8 +283,9 @@ function AppApprovalPicker({ mod, approval, states, onChange }) {
     </button>`;
   };
   const label = approval + ' apps';
+  const rmm = mod.key === 'rmm';
   return html`<div class="approval-list-picker" ref=${ref}>
-    <label class="approval-list-label" for=${'pick-' + approval.replaceAll(' ', '-').toLowerCase()}>${label}</label>
+    <label class="approval-list-label" for=${'pick-' + approval.replaceAll(' ', '-').toLowerCase()}>${rmm && html`<span style=${`display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:${approval === 'Approved' ? 'var(--status-success_bold)' : 'var(--text-text_error)'}`}></span>`}${rmm ? approval : label}</label>
     <button id=${'pick-' + approval.replaceAll(' ', '-').toLowerCase()} type="button" class=${'approval-list-field' + (open ? ' is-open' : '')} aria-label=${label} aria-haspopup="listbox" aria-expanded=${String(open)} onClick=${() => { setOpen(!open); setQuery(''); }}>
       <span class="approval-list-tags">${selected.length ? selected.slice(0,8).map(app => html`<span class="approval-list-tag"><${Fav} app=${app} /><span>${app.name}</span></span>`) : html`<span>Select apps</span>`}
         ${selected.length > 8 && html`<span class="approval-list-more" title=${selected.slice(8).map(app => app.name).join(', ')}>+${selected.length - 8}</span>`}
